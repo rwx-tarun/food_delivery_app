@@ -11,6 +11,7 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/payment_method.dart';
 import '../../data/repositories/order_repository.dart';
 import '../../data/repositories/payment_repository.dart';
+import '../../data/services/order_live_activity_service.dart';
 
 class CheckoutScreen extends StatelessWidget {
   const CheckoutScreen({super.key});
@@ -21,6 +22,7 @@ class CheckoutScreen extends StatelessWidget {
       create: (ctx) => CheckoutCubit(
         orderRepo: ctx.read<OrderRepository>(),
         paymentRepo: ctx.read<PaymentRepository>(),
+        liveActivity: ctx.read<OrderLiveActivityService>(),
       ),
       child: const _CheckoutView(),
     );

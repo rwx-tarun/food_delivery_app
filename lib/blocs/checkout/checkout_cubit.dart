@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -6,6 +8,7 @@ import '../../data/models/order.dart';
 import '../../data/models/payment_method.dart';
 import '../../data/repositories/order_repository.dart';
 import '../../data/repositories/payment_repository.dart';
+import '../../data/services/order_live_activity_service.dart';
 import '../cart/cart_cubit.dart';
 
 enum CheckoutStatus { idle, processing, success, failure }
@@ -50,10 +53,16 @@ class CheckoutState extends Equatable {
 class CheckoutCubit extends Cubit<CheckoutState> {
   final OrderRepository _orders;
   final PaymentRepository _payments;
+  final OrderLiveActivityService? _liveActivity;
 
-  CheckoutCubit({required OrderRepository orderRepo, required PaymentRepository paymentRepo})
+  CheckoutCubit({
+    required OrderRepository orderRepo,
+    required PaymentRepository paymentRepo,
+    OrderLiveActivityService? liveActivity,
+  })
       : _orders = orderRepo,
         _payments = paymentRepo,
+        _liveActivity = liveActivity,
         super(const CheckoutState());
 
   void setAddress(String full, {String label = 'Home'}) =>
@@ -95,6 +104,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         deliveryFee: cart.deliveryFee,
       );
 
+      unawaited(_liveActivity?.follow(order.id));
       emit(state.copyWith(status: CheckoutStatus.success, placedOrder: order));
     } catch (e) {
       emit(state.copyWith(status: CheckoutStatus.failure, error: e.toString()));
