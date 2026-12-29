@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "451878305061",
+    "project_id": "currynest",
+    "storage_bucket": "currynest.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:451878305061:android:075aed16f6688a6c8f6ecc",
+        "android_client_info": {
+          "package_name": "com.zesty.food"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_IiMYmsCwkzhClamoyFr9OwYM_MHFf-4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

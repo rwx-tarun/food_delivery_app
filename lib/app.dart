@@ -15,6 +15,7 @@ import 'data/repositories/auth_repository.dart';
 import 'data/repositories/order_repository.dart';
 import 'data/repositories/payment_repository.dart';
 import 'data/repositories/restaurant_repository.dart';
+import 'data/services/order_live_activity_service.dart';
 
 class FoodDeliveryApp extends StatefulWidget {
   final AuthRepository authRepository;
@@ -39,6 +40,14 @@ class FoodDeliveryApp extends StatefulWidget {
 class _FoodDeliveryAppState extends State<FoodDeliveryApp> {
   late final AuthBloc _authBloc = AuthBloc(widget.authRepository);
   late final AppRouter _appRouter = AppRouter(_authBloc);
+  late final OrderLiveActivityService _liveActivity =
+      OrderLiveActivityService(widget.orderRepository);
+
+  @override
+  void initState() {
+    super.initState();
+    _liveActivity.clearStale();
+  }
 
   @override
   void dispose() {
@@ -54,6 +63,7 @@ class _FoodDeliveryAppState extends State<FoodDeliveryApp> {
         RepositoryProvider.value(value: widget.restaurantRepository),
         RepositoryProvider.value(value: widget.orderRepository),
         RepositoryProvider.value(value: widget.paymentRepository),
+        RepositoryProvider.value(value: _liveActivity),
       ],
       child: MultiBlocProvider(
         providers: [
