@@ -1,75 +1,118 @@
-# 🍔 Foodie — Flutter Food Ordering App
+# 🍛 CurryNest
 
-A modern, clean food-ordering app scaffold built with **Flutter** and **Bloc**.
-Auth flow, restaurant browsing, search, categories, cart, and a demo checkout —
-all wired with a swappable mock backend so it runs the moment you clone it.
+A food ordering app built with **Flutter** and **Bloc**. Browse restaurants,
+build a cart, check out, and follow your order live, both in the app and in a
+live notification.
+
+It runs on built-in demo data, so you can try the whole flow without a backend.
+
+![Home, restaurant menu and order tracking screens](docs/screenshots/overview.png)
+
+## Features
+
+- **Browse:** restaurants with search, categories, ratings and delivery times
+- **Cart and checkout:** quantities, delivery address and payment method
+- **Live order tracking:** confirmed, preparing, on the way, delivered
+- **Order history**
+- **Sign in:** demo accounts by default, with Firebase Auth code ready to switch on
+- **Settings:** light and dark theme, and language (English, Hindi, Tamil, Telugu)
+- **Offline banner** when the connection drops
+
+## Live order tracking
+
+The live notification starts when an order is placed, updates at each step, and
+goes away shortly after delivery.
+
+![Order tracking screen with the live notification](docs/screenshots/live-tracking.png)
+
+![The live notification at each order status](docs/screenshots/live-notification.png)
+
+| Platform | What you see | Status |
+| --- | --- | --- |
+| Android 16+ | Live notification with progress bar, and a status bar chip | Tested on an emulator |
+| Android 8 to 15 | Notification with a progress bar | Not tested yet |
+| iOS 16.1+ | Dynamic Island and lock screen card | Code written, not built or tested yet |
+| Web | In-app tracking only | |
+
+![Design preview of the Dynamic Island on iPhone](docs/screenshots/dynamic-island-preview.png)
+
+_Images are styled for presentation. The Dynamic Island image is a design preview._
+
+Updates arrive only while the app is running. Updating a closed app needs a
+server that sends push notifications, which is not part of this project yet.
 
 ## Getting started
+
+You need Flutter 3.44 or newer.
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-Demo login is pre-filled on the sign-in screen (`demo@foodie.com` / `password`).
-Any email containing `@` and a 6+ character password works (it's a mock).
+The sign-in screen is pre-filled with a demo account. Any email containing `@`
+and any password of 6 or more characters also works.
 
-## State management — why Bloc
+### Android
 
-| Concern        | Pattern used | Why                                                      |
-| -------------- | ------------ | -------------------------------------------------------- |
-| Authentication | `Bloc`       | Clear events (login/signup/logout) + a stream-driven session make the full event→state model worth the boilerplate. |
-| Cart           | `Cubit`      | Simple imperative methods (`add`, `decrement`, `clear`). No need for events. |
-| Restaurants    | `Cubit`      | Load + filter state; lightweight.                        |
+The Gradle build reads signing details from `android/key.properties`, which is
+not in the repo. Create it before your first Android build:
 
-Cubit is Bloc's lighter sibling — same library, less ceremony. Using both shows
-when each fits. Provider would also work for an app this size, but Bloc scales
-better as order tracking, payments, and live updates get added.
-
-## Architecture
-
+```properties
+storeFile=/path/to/your-keystore.jks
+storePassword=your-store-password
+keyAlias=your-key-alias
+keyPassword=your-key-password
 ```
+
+### iOS
+
+In Xcode, open `ios/Runner.xcworkspace`. Under **Signing & Capabilities**, choose
+your team for both **Runner** and **OrderWidget**, and check that both use the App
+Group `group.com.zesty.food`.
+
+### See the live notification
+
+1. Add something to the cart and place an order.
+2. Allow notifications when asked.
+3. Go to the home screen. The demo order moves one step every 8 seconds.
+
+## Project structure
+
+```text
 lib/
-├── main.dart                 # Composition root — picks repository implementations
-├── app.dart                  # Providers (repos + blocs) + MaterialApp.router
-├── core/
-│   ├── theme/                # Colors + Material 3 theme (Poppins via google_fonts)
-│   └── router/               # go_router with auth-guarded redirects
+├── main.dart           # Chooses which repositories the app uses
+├── app.dart            # Providers, theme and router
+├── core/               # Theme, routes and translations
+├── blocs/              # Auth, cart, checkout, orders, restaurants, settings
 ├── data/
-│   ├── models/               # AppUser, Restaurant, MenuItem, CartItem (Equatable)
-│   └── repositories/         # AuthRepository + RestaurantRepository (interfaces + mocks)
-├── blocs/
-│   ├── auth/                 # AuthBloc + events + state
-│   ├── cart/                 # CartCubit
-│   └── restaurant/           # RestaurantCubit
-└── presentation/
-    ├── screens/              # splash, login, signup, home shell, detail, cart
-    └── widgets/              # RestaurantCard, AppImage
+│   ├── models/
+│   ├── repositories/   # Interfaces with demo implementations
+│   └── services/       # Live notification
+└── presentation/       # Screens and widgets
+android/app/src/main/kotlin/   # Android live notification design
+ios/OrderWidget/               # Dynamic Island and lock screen design
 ```
 
-The UI only ever talks to Blocs; Blocs only talk to repository *interfaces*.
-That layering is what makes the data source swappable and the logic testable.
+Screens talk to Blocs, and Blocs talk to repository interfaces. To connect a real
+backend, write a new repository and swap it in `main.dart`. The screens stay the
+same.
 
-## Plugging in a real backend
+## Using Firebase Auth
 
-Repositories are interfaces with mock implementations. To go live, write a real
-implementation and change one line in `main.dart`:
+Firebase starts with the app, but sign-in uses demo accounts. To use real ones:
 
-```dart
-// main.dart
-final authRepository = FirebaseAuthRepository(); // instead of MockAuthRepository()
-```
+1. Enable the sign-in providers you want in the Firebase console.
+2. In `lib/main.dart`, replace `MockAuthRepository()` with
+   `FirebaseAuthRepository()` and import it.
 
-```dart
-class FirebaseAuthRepository implements AuthRepository {
-  @override
-  Stream<AppUser?> get authStateChanges =>
-      FirebaseAuth.instance.authStateChanges().map(_toAppUser);
-  // ...implement login / signUp / logout
-}
-```
+Email sign-in needs only those steps. The others need more setup:
 
-Nothing in the UI or Blocs changes — that's the point of the layering.
+- **Google:** add your app's SHA-1 fingerprint in Firebase and download a new
+  `google-services.json`. iOS and web also need a Google client ID.
+- **Apple:** add the **Sign in with Apple** capability in Xcode.
+
+To use your own Firebase project, run `flutterfire configure`.
 
 ## Tests
 
@@ -77,13 +120,18 @@ Nothing in the UI or Blocs changes — that's the point of the layering.
 flutter test
 ```
 
-`test/app_test.dart` covers the cart logic and the auth login/error paths
-using `bloc_test`.
+The tests cover the cart, sign-in, and live notification logic.
 
-## Notes
+## Still demo only
 
-- Restaurant/food images load from Unsplash over the network. Swap them for
-  bundled assets in `data/repositories/restaurant_repository.dart` for offline use.
-- Checkout is a demo confirmation sheet — no payment integration.
-- Dependency versions use caret ranges; `flutter pub get` resolves compatible
-  ones. If a package pulls a breaking major, run `flutter pub outdated`.
+- Restaurants, orders and payments use demo data. No real payment is taken.
+- Search on the bottom bar is a placeholder. Use the search box on Home.
+- Food photos load from Unsplash, so they need a connection.
+
+## Built with
+
+[Flutter](https://flutter.dev) ·
+[flutter_bloc](https://pub.dev/packages/flutter_bloc) ·
+[go_router](https://pub.dev/packages/go_router) ·
+[Firebase](https://firebase.google.com/docs/flutter/setup) ·
+[live_activities](https://pub.dev/packages/live_activities)
